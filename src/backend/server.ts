@@ -87,7 +87,9 @@ fastifys.get("/", async (request, reply) => {
 });
 
 fastifys.get("/signup", async (request, reply) => {
+  const serverMsg = readFlashCookie(request);
   const rendered = templates.render("signup.njk", {
+    server_msg: serverMsg,
     environment,
   });
   return await reply
@@ -174,7 +176,9 @@ fastifys.post("/account/signin", async (request, reply) => {
 });
 
 fastifys.get("/signin", async (request, reply) => {
+  const serverMsg = readFlashCookie(request);
   const rendered = templates.render("signin.njk", {
+    server_msg: serverMsg,
     environment,
   });
   return await reply
