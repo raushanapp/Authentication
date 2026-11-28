@@ -1,12 +1,17 @@
 import Database from "better-sqlite3";
 import { v4 as uuidv4 } from "uuid";
-import type { HashedPassword } from "./auth.js";
+import type { HashedPassword as TypeHashedpssword } from "./auth.js";
+import { HashedPassword } from "./auth.js";
 
 export interface User {
   id: number;
   email: string;
-  hashedPassword: HashedPassword;
+  hashedPassword: TypeHashedpssword;
   agreedToTerms: boolean;
+}
+
+interface UserDetails extends Omit<User, "hashedPassword"> {
+  hashedPassword: string;
 }
 
 export interface UserRepository {
@@ -35,12 +40,23 @@ export class SqliteUserRepository implements UserRepository {
 
   async findByEmail(email: string): Promise<User | undefined> {
     const stmt = this.db.prepare("SELECT * FROM users WHERE email = ?");
-    return (stmt.get(email) as User | undefined) ?? undefined;
+    const userId: { id: number } | undefined = stmt.get(email) as { id: number } | undefined;
+    if (userId === undefined) return Promise.resolve(undefined);
+    return await this.get(userId.id);
   }
 
   async get(userId: number): Promise<User | undefined> {
     const stmt = this.db.prepare("SELECT * FROM users WHERE id = ?");
-    return (stmt.get(userId) as User | undefined) ?? undefined;
+    const user: UserDetails | undefined = stmt.get(userId) as UserDetails | undefined;
+    
+    if (user !== undefined) {
+      return Promise.resolve({
+        ...user,
+        hashedPassword: new HashedPassword(user.hashedPassword),
+      });
+    } else {
+      return Promise.resolve(undefined);
+    }
   }
 }
 

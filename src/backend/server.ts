@@ -17,6 +17,8 @@ import {
   SqliteSession,
   User,
 } from "./db.js";
+import { checkEmail } from "../shared/email_rules.js";
+import { checkComplexity } from "../shared/password_rules.js";
 dotenv.config();
 
 // key:value
@@ -82,8 +84,33 @@ function readSessionCookie(request: FastifyRequest): string | undefined {
   return request.cookies[SESSION_COOKIE];
 }
 
-fastifys.get("/", async (request, reply) => {
+fastifys.get("/", async (_request, reply) => {
   return await reply.redirect("/signin");
+});
+
+fastifys.get("/welcome", async (request, reply) => {
+  const sessionId = readSessionCookie(request);
+  if (sessionId === undefined) {
+    setFlashCookie(reply, "Please sign in to continue.");
+    return await reply.redirect("/signin");
+  }
+
+  const db = await connect(USER_DB);
+  const sessions = new SqliteSession(db);
+  const user = await sessions.get(sessionId);
+  if (user === undefined) {
+    setFlashCookie(reply, "Your session has expired. Please sign in again.");
+    return await reply.redirect("/signin");
+  }
+
+  const rendered = templates.render("welcome.njk", {
+    environment,
+    email: user.email,
+  });
+
+  return await reply
+    .header("Content-Type", "text/html; charset=utf-8")
+    .send(rendered);
 });
 
 fastifys.get("/signup", async (request, reply) => {
@@ -112,6 +139,20 @@ fastifys.post("/account/signup", async (request, reply) => {
     return await reply.redirect("/signup");
   }
 
+  const usernameFailure = checkEmail(requestData.email);
+  if (usernameFailure.length > 0) {
+    const formattedErrors = usernameFailure.join("<br>");
+    setFlashCookie(reply, formattedErrors);
+    return await reply.redirect("/signup");
+  }
+
+  const passwordFailure = checkComplexity(requestData.password);
+  if (passwordFailure.length > 0) {
+    const formattedErrors = passwordFailure.join("<br>");
+    setFlashCookie(reply, formattedErrors);
+    return await reply.redirect("/signup");
+  }
+
   const db = await connect(USER_DB);
   const userRepository = new SqliteUserRepository(db);
 
@@ -128,8 +169,6 @@ fastifys.post("/account/signup", async (request, reply) => {
     const sessions = new SqliteSession(db);
     const sessionId = await sessions.create(user.id);
     setSessionCookie(reply, sessionId);
-
-    console.log("Created user -->> :", user);
     return await reply.redirect("/welcome");
   } catch (error) {
     setFlashCookie(reply, "That account already exists.");
