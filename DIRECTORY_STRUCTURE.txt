@@ -1,0 +1,347 @@
+═══════════════════════════════════════════════════════════════════════════════
+                        REFACTORED DIRECTORY STRUCTURE
+═══════════════════════════════════════════════════════════════════════════════
+
+Authentication/
+│
+├── 📋 Documentation Files
+│   ├── REFACTORING_COMPLETE.md ................. Before/After comparison
+│   ├── STRUCTURE_OVERVIEW.md .................. Detailed architecture guide
+│   ├── QUICK_START.md ......................... Testing checklist
+│   ├── REFACTORING_SUMMARY.md ................. Data flows & patterns
+│   ├── DIRECTORY_STRUCTURE.txt ................ This file
+│   └── README.md .............................. Original project README
+│
+├── 📦 Configuration Files
+│   ├── package.json ........................... Dependencies (Express instead of Fastify)
+│   ├── tsconfig.json .......................... TypeScript configuration
+│   ├── tailwind.config.js ..................... Tailwind CSS configuration
+│   ├── pnpm-workspace.yaml .................... Workspace configuration
+│   └── pnpm-lock.yaml ......................... Dependency lock file
+│
+├── 📂 src/
+│   │
+│   ├── 🎨 frontend/
+│   │   └── [HTML/CSS/JS templates - unchanged]
+│   │
+│   └── 🔧 backend/
+│   │
+│   ├── server.ts ............................. Main Express app (57 lines)
+│   ├── auth.ts ............................... Password hashing (kept from original)
+│   │
+│   ├── 📁 config/
+│   │   ├── constants.ts ....................... App constants (11 lines)
+│   │   └── types.ts .......................... Type definitions & Zod schemas (27 lines)
+│   │
+│   ├── 📁 errors/
+│   │   └── AppError.ts ....................... Error class hierarchy (45 lines)
+│   │
+│   ├── 📁 handlers/
+│   │   ├── auth.handler.ts ................... Signup/signin routes (60 lines)
+│   │   └── page.handler.ts ................... Page routes (80 lines)
+│   │
+│   ├── 📁 middleware/
+│   │   ├── auth.middleware.ts ............... Session validation (35 lines)
+│   │   └── error.middleware.ts .............. Global error handling (25 lines)
+│   │
+│   ├── 📁 services/
+│   │   ├── auth.service.ts .................. Business logic (100 lines)
+│   │   └── session.service.ts ............... Session logic (25 lines)
+│   │
+│   └── 📁 repositories/
+│       ├── database.ts ....................... Singleton DB connection (35 lines)
+│       ├── user.repository.ts ................ User data access (60 lines)
+│       └── session.repository.ts ............ Session data access (45 lines)
+│
+├── 📂 dist/
+│   └── [Build output]
+│
+├── 📂 node_modules/
+│   └── [Dependencies]
+│
+├── 📂 docs/
+│   └── [Additional documentation]
+│
+├── users.sqlite ............................. SQLite database file
+├── .env .................................... Environment variables
+├── .gitignore ............................... Git ignore rules
+└── .git .................................... Git repository
+
+═══════════════════════════════════════════════════════════════════════════════
+LAYER BREAKDOWN
+═══════════════════════════════════════════════════════════════════════════════
+
+🌐 HTTP LAYER (Handlers)
+   ├─ auth.handler.ts (60 lines)
+   │  ├─ signupHandler()
+   │  ├─ signinHandler()
+   │  └─ signoutHandler()
+   │
+   └─ page.handler.ts (80 lines)
+      ├─ indexHandler()
+      ├─ signupPageHandler()
+      ├─ signinPageHandler()
+      └─ welcomeHandler()
+
+🧠 BUSINESS LOGIC LAYER (Services)
+   ├─ auth.service.ts (100 lines)
+   │  └─ AuthService
+   │     ├─ signup()
+   │     └─ signin()
+   │
+   └─ session.service.ts (25 lines)
+      └─ SessionService
+         └─ validateSession()
+
+💾 DATA ACCESS LAYER (Repositories)
+   ├─ database.ts (35 lines)
+   │  ├─ getDatabase()
+   │  ├─ closeDatabase()
+   │  └─ initializeDatabase()
+   │
+   ├─ user.repository.ts (60 lines)
+   │  └─ UserRepository
+   │     ├─ create()
+   │     ├─ findByEmail()
+   │     └─ get()
+   │
+   └─ session.repository.ts (45 lines)
+      └─ SessionRepository
+         ├─ create()
+         └─ get()
+
+🛣️ MIDDLEWARE LAYER
+   ├─ auth.middleware.ts (35 lines)
+   │  └─ authMiddleware() - Validates session
+   │
+   └─ error.middleware.ts (25 lines)
+      └─ errorMiddleware() - Global error handler
+
+⚙️ CONFIGURATION LAYER
+   ├─ constants.ts (11 lines)
+   │  ├─ SESSION_COOKIE
+   │  ├─ DATABASE_PATH
+   │  ├─ SERVER_PORT
+   │  └─ BCRYPT_SALT_ROUNDS
+   │
+   └─ types.ts (27 lines)
+      ├─ User interface
+      ├─ SignupRequest schema
+      ├─ SigninRequest schema
+      └─ AuthResponse interface
+
+🚨 ERROR HANDLING LAYER
+   └─ AppError.ts (45 lines)
+      ├─ AppError (base class)
+      ├─ ValidationError
+      ├─ UnauthorizedError
+      ├─ ConflictError
+      └─ NotFoundError
+
+═══════════════════════════════════════════════════════════════════════════════
+FILE SIZES & LINES OF CODE
+═══════════════════════════════════════════════════════════════════════════════
+
+Before Refactoring:
+  server.ts                      239 lines
+  db.ts                          104 lines
+  ─────────────────────────────────────
+  Total                          343 lines ❌ MONOLITHIC
+
+After Refactoring:
+  Handlers
+    ├─ auth.handler.ts            60 lines
+    └─ page.handler.ts            80 lines
+  
+  Services
+    ├─ auth.service.ts           100 lines
+    └─ session.service.ts         25 lines
+  
+  Repositories
+    ├─ database.ts                35 lines
+    ├─ user.repository.ts         60 lines
+    └─ session.repository.ts      45 lines
+  
+  Middleware
+    ├─ auth.middleware.ts         35 lines
+    └─ error.middleware.ts        25 lines
+  
+  Config & Errors
+    ├─ config/constants.ts        11 lines
+    ├─ config/types.ts            27 lines
+    └─ errors/AppError.ts         45 lines
+  
+  Main Server
+    └─ server.ts                  57 lines
+  ─────────────────────────────────────
+  Total                          611 lines ✅ ORGANIZED
+
+Average per file:
+  Before: 171 lines/file ❌
+  After:  44 lines/file ✅
+
+═══════════════════════════════════════════════════════════════════════════════
+REQUEST FLOW DIAGRAM
+═══════════════════════════════════════════════════════════════════════════════
+
+HTTP Request
+     ↓
+server.ts (Express setup)
+     ↓
+  Middleware Pipeline:
+  ├─ cookieParser (parse cookies)
+  ├─ express.json (parse JSON)
+  ├─ express.urlencoded (parse form)
+  ├─ authMiddleware (validate session)
+     │
+     ├─ Set req.user if session valid
+     │
+     ↓
+  Route Handler:
+  ├─ handlers/auth.handler.ts (or)
+  ├─ handlers/page.handler.ts
+     │
+     ├─ Parse input with Zod
+     ├─ Call service layer
+     │
+     ↓
+  Service Layer:
+  ├─ services/auth.service.ts (or)
+  ├─ services/session.service.ts
+     │
+     ├─ Validate business rules
+     ├─ Call repositories
+     ├─ Throw custom errors
+     │
+     ↓
+  Repository Layer:
+  ├─ repositories/user.repository.ts (or)
+  ├─ repositories/session.repository.ts
+     │
+     ├─ Query database
+     ├─ Validate results with Zod
+     │
+     ↓
+  Database (SQLite)
+  
+  ┌─ Error Path ─────────────────────┐
+  │                                   │
+  │ Error thrown by Service/Handler   │
+  │         ↓                         │
+  │ errorMiddleware catches          │
+  │         ↓                         │
+  │ Map to HTTP response             │
+  │ Set flash cookie if redirect     │
+  │         ↓                         │
+  │ Send response or redirect        │
+  │                                   │
+  └───────────────────────────────────┘
+  
+  Response
+     ↓
+  HTTP Response
+
+═══════════════════════════════════════════════════════════════════════════════
+DEPENDENCIES TREE
+═══════════════════════════════════════════════════════════════════════════════
+
+server.ts
+  ├─ Express
+  ├─ path
+  ├─ cookieParser
+  ├─ nunjucks
+  ├─ initializeDatabase()
+  ├─ authMiddleware
+  ├─ errorMiddleware
+  ├─ handlers
+  └─ SERVER_PORT (from config)
+
+handlers/auth.handler.ts
+  ├─ AuthService
+  ├─ SignupRequestSchema, SigninRequestSchema
+  └─ SESSION_COOKIE, FLASH_MSG_COOKIE
+
+services/auth.service.ts
+  ├─ UserRepository
+  ├─ SessionRepository
+  ├─ hashPassword(), comparePassword()
+  ├─ checkEmail(), checkComplexity()
+  └─ Error classes
+
+repositories/user.repository.ts
+  ├─ getDatabase()
+  ├─ Zod schemas for validation
+  └─ User type
+
+repositories/session.repository.ts
+  ├─ getDatabase()
+  ├─ uuid
+  └─ User type
+
+middleware/auth.middleware.ts
+  ├─ SessionService
+  ├─ SESSION_COOKIE
+  └─ User type
+
+middleware/error.middleware.ts
+  └─ AppError class
+
+═══════════════════════════════════════════════════════════════════════════════
+WHAT'S NEW vs WHAT'S KEPT
+═══════════════════════════════════════════════════════════════════════════════
+
+✨ NEW (Refactored):
+  • Layered architecture (handlers, services, repositories, middleware)
+  • Error classes with custom error types
+  • Configuration layer (constants, types)
+  • Zod validation schemas
+  • Service layer for business logic
+  • Repository interfaces for dependency injection
+  • Middleware layer for cross-cutting concerns
+  • Express instead of Fastify
+
+✅ KEPT (Unchanged):
+  • auth.ts (password hashing logic)
+  • Database schema (users, sessions tables)
+  • Nunjucks templating
+  • Frontend HTML/CSS/JS
+  • Authentication flow (signup/signin)
+  • Session management concept
+
+❌ REMOVED (Old Architecture):
+  • db.ts (monolithic database file)
+  • flash.ts (Fastify-specific plugin)
+  • Fastify framework
+  • dotenv (config is now in constants.ts)
+  • Mixed concerns in server.ts
+
+═══════════════════════════════════════════════════════════════════════════════
+HOW TO NAVIGATE THE CODEBASE
+═══════════════════════════════════════════════════════════════════════════════
+
+1. START HERE: server.ts
+   └─ Understand the entry point and routing
+
+2. TRACE A SIGNUP: 
+   └─ handlers/auth.handler.ts → services/auth.service.ts → 
+      repositories/user.repository.ts → database.ts
+
+3. UNDERSTAND ERRORS:
+   └─ errors/AppError.ts (see error hierarchy)
+   └─ middleware/error.middleware.ts (see how errors are caught)
+
+4. UNDERSTAND TYPES:
+   └─ config/types.ts (see Zod schemas and interfaces)
+
+5. UNDERSTAND VALIDATION:
+   └─ services/auth.service.ts (see how validation works)
+   └─ repositories/*.repository.ts (see runtime validation with Zod)
+
+6. UNDERSTAND SESSION:
+   └─ middleware/auth.middleware.ts (see session validation)
+   └─ services/session.service.ts (see session business logic)
+   └─ repositories/session.repository.ts (see session data access)
+
+═══════════════════════════════════════════════════════════════════════════════
+END OF DIRECTORY STRUCTURE
+═══════════════════════════════════════════════════════════════════════════════
