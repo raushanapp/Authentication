@@ -10,7 +10,7 @@ export function indexHandler(
     const flashMessage = req.cookies[FLASH_MSG_COOKIE] || "";
     res.clearCookie(FLASH_MSG_COOKIE);
 
-    res.render("index.html", {
+    res.render("index.njk", {
       flash: flashMessage,
       isAuthenticated: !!req.user,
     });
@@ -33,7 +33,7 @@ export function signupPageHandler(
     const flashMessage = req.cookies[FLASH_MSG_COOKIE] || "";
     res.clearCookie(FLASH_MSG_COOKIE);
 
-    res.render("signup.html", { flash: flashMessage });
+    res.render("signup.njk", { flash: flashMessage });
   } catch (error) {
     next(error);
   }
@@ -53,7 +53,7 @@ export function signinPageHandler(
     const flashMessage = req.cookies[FLASH_MSG_COOKIE] || "";
     res.clearCookie(FLASH_MSG_COOKIE);
 
-    res.render("signin.html", { flash: flashMessage });
+    res.render("signin.njk", { flash: flashMessage });
   } catch (error) {
     next(error);
   }
@@ -73,7 +73,7 @@ export function welcomeHandler(
     const flashMessage = req.cookies[FLASH_MSG_COOKIE] || "";
     res.clearCookie(FLASH_MSG_COOKIE);
 
-    res.render("welcome.html", {
+    res.render("welcome.njk", {
       email: req.user.email,
       flash: flashMessage,
     });

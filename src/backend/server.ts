@@ -29,15 +29,14 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(cookieParser());
 
-// View engine
-app.set("view engine", "html");
-app.set("views", path.join(__dirname, "../frontend"));
-
-// Configure nunjucks
-nunjucks.configure(app.get("views"), {
+// View engine - Configure nunjucks
+const viewsPath = path.join(__dirname, "./templates");
+nunjucks.configure(viewsPath, {
   autoescape: true,
   express: app,
 });
+app.set("view engine", "njk");
+app.set("views", viewsPath);
 
 // Session middleware
 app.use(authMiddleware);

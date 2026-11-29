@@ -1,0 +1,29 @@
+{% extends "main.njk" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center w-full min-h-screen">
+  <div class="bg-base-300 flex flex-col w-80 p-8 rounded-md">
+    <div class="mb-8 text-center">
+      <h1 class="my-3 text-4xl font-bold">Welcome</h1>
+      <p class="text-sm">Authentication Demo</p>
+    </div>
+    
+    {% include "server_message.njk" %}
+    
+    <div class="flex flex-col items-center gap-4">
+      {% if isAuthenticated %}
+        <p class="text-center mb-4">You are logged in!</p>
+        <a href="/welcome" class="btn btn-primary w-full">View Profile</a>
+        <form method="POST" action="/auth/signout">
+          <button type="submit" class="btn btn-outline w-full">Logout</button>
+        </form>
+      {% else %}
+        <a href="/signup" class="btn btn-primary w-full">Sign Up</a>
+        <a href="/signin" class="btn btn-outline w-full">Sign In</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
